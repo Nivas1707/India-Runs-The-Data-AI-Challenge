@@ -1,0 +1,18 @@
+# Ignore large data files from hackathon bundle
+**/candidates.jsonl
+**/candidates.jsonl.gz
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Local PDF files if we want to exclude them, but here the user wants to submit it
+# explain_approach.pdf

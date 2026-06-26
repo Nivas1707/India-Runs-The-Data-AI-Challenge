@@ -1,0 +1,47 @@
+# Redrob Hackathon — Submission Metadata
+#
+# Filled for Stage 3 validation review.
+
+team_name: "Antigravity-Ranker"
+
+primary_contact:
+  name: "Nivas P"
+  email: "nivas.p@example.com"
+  phone: "+91-9999999999"
+
+team_members:
+  - name: "Nivas P"
+    email: "nivas.p@example.com"
+    role: "AI Engineer"
+
+github_repo: "https://github.com/nivasp/India-Runs-AI-Redrob"
+sandbox_link: "https://huggingface.co/spaces/nivasp/redrob-ranker"
+reproduce_command: "python rank.py --candidates ./candidates.jsonl --out ./submission.csv"
+
+compute:
+  platform: "MacBook Pro"
+  cpu_cores: 8
+  ram_gb: 16
+  python_version: "3.9.6"
+  os: "macOS Sonoma 14"
+  uses_gpu_for_inference: false
+  has_network_during_ranking: false
+  pre_computation_required: false
+  pre_computation_time_minutes: 0
+
+ai_tools_used:
+  - "Gemini"
+  - "Cursor"
+
+ai_usage_summary: |
+  Used Gemini 3.5 Flash for architectural modeling, Python code generation (scoring modules, reasoning sentences), and programmatic PDF deck scripting using ReportLab.
+
+methodology_summary: |
+  Designed an offline candidate-ranking model combining structural profile matching with behavioral platform signal modulation. Filters out honeypots (impossible career/skill durations) and services-only backgrounds. Grades candidates based on title relevance, ideal 5-9 YoE band, and core AI/ML stack presence (embeddings, vector DBs, Python, eval frameworks). Down-weights CV/Speech-only candidates. Multiplicatively applies platform signals (notice period, location, recruiter response rate, login recency) to yield a highly active, available, and skilled shortlist. Runs in under 15 seconds.
+
+declarations:
+  read_submission_spec: true
+  code_is_original_work: true
+  no_collusion: true
+  honeypot_check_done: true
+  reproduction_tested: true

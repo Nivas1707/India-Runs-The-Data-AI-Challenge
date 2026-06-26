@@ -1,0 +1,98 @@
+================================================================================
+SLIDE 1: TITLE SLIDE
+================================================================================
+
+TITLE:
+BUILDING A BETTER RECRUITER
+A Multi-Stage Candidate Discovery & Heuristic Ranking System
+
+METADATA:
+- Participant: Nivas P
+- Team: Antigravity-Ranker
+- Target Role: Senior AI Engineer — Founding Team
+- Platform: Redrob AI
+
+================================================================================
+SLIDE 2: THE PROBLEM & TRAP ANALYSIS
+================================================================================
+
+EXPLANATION:
+Recruiters face thousands of resumes with synthetic anomalies, keyword-stuffing strategies, and unavailable candidates. Simple keyword matches or vector databases index on empty keywords. Our ranker addresses 4 primary traps built into the dataset:
+
+1. Honeypots (Subtly Impossible Profiles)
+   - Contradiction: Candidates claiming 8 years of experience at a company founded 3 years ago, or holding multiple 'expert' skills with 0 months used.
+   - Solution: We run strict cross-field calendar calculations to filter these to score = 0.
+
+2. Keyword Stuffers
+   - Contradiction: Profiles like 'Marketing Managers' claiming advanced expertise in RAG, Pinecone, or PyTorch to trick semantic search.
+   - Solution: We filter out candidates with irrelevant current titles from ranking.
+
+3. Services-Only Backgrounds
+   - Contradiction: Candidates who have worked solely at IT consulting and outsourcing firms (TCS, Infosys, Wipro, etc.).
+   - Solution: The job description explicitly disqualifies these; we verify at least one product-company job exists.
+
+4. Availability and Ghosting
+   - Contradiction: Inactive profiles with low recruiter response rates or 120-day notice periods.
+   - Solution: We apply these platform engagement metrics as a multiplicative modifier on top of technical fit scores.
+
+================================================================================
+SLIDE 3: SYSTEM ARCHITECTURE & RANKING PIPELINE
+================================================================================
+
+EXPLANATION:
+Our system implements a three-stage sequential filtering and scoring pipeline to rank candidates. This architecture runs completely offline, CPU-only, and utilizes deterministic rules that capture recruiter intent.
+
+STAGE 1: HARD FILTERS
+- Honeypots / date-span mismatches filtered out
+- Expert skill anomalies filtered
+- Services-only candidates filtered
+- Disqualified non-tech titles filtered
+
+STAGE 2: TECHNICAL FIT SCORING
+- Title Match (40%): Current AI engineer or technical title gets up to 1.0
+- Experience Fit (20%): Grades YoE (target: 5-9 years)
+- Skills (40%): Scores core tools (RAG, vector DBs, Python, eval) & bonuses
+
+STAGE 3: BEHAVIORAL MODULATION
+Applied on technical score:
+- Recruiter response rate (weighted)
+- Notice period <= 30 days (highest weight)
+- Noida/Pune location (preferred location)
+- Open to work status (positive modifier)
+- Active in last month (recency modifier)
+
+KEY SYSTEM CHOICE:
+We chose a rule-based deterministic scoring model rather than expensive vector embeddings or local LLMs. This guarantees zero hallucination, runs instantly, requires zero GPU, and handles specific edge cases (such as notice periods and locations) perfectly.
+
+================================================================================
+SLIDE 4: DETAILED SCORING & HEURISTIC FORMULATION
+================================================================================
+
+SCORE FORMULA:
+Score = [ 0.70 * TechnicalScore ] + [ 0.30 * BehavioralScore ]
+
+1. TechnicalScore = 0.40 * TitleFit + 0.20 * YoEFit + 0.40 * SkillFit
+   - TitleFit: Current Senior/Lead AI Title = 1.0; General AI Title = 0.9; Backend/Data SWE = 0.5; Non-Tech = 0.0.
+   - YoEFit: 5-9 Years = 1.0; 4-5 or 9-12 Years = 0.8; 3-4 or 12-15 Years = 0.4; others = 0.0.
+   - SkillFit: Embeddings + Vector DB + Python + Eval = 1.0 (Core); LoRA/Fine-tuning/NLP = +0.20 (Bonus).
+
+2. BehavioralScore = 0.30 * ResponseVal + 0.30 * NoticeVal + 0.20 * LocationVal + 0.10 * ActivityVal + 0.10 * OtwVal
+   - NoticeVal: <=30 days = 1.0; 31-60 days = 0.8; 61-90 days = 0.5; >90 days = 0.2.
+   - LocationVal: Pune/Noida = 1.0; Bangalore/Hyd/Delhi = 0.9; other India (relocatable) = 0.8; non-India = 0.1.
+
+DYNAMIC REASONING GENERATOR:
+A key review check is candidate-specific reasoning. Our ranker dynamically generates 2-3 sentence summaries referencing exact Candidate Title, YoE, specific matching skills, recruiter response rates, notice periods, and locations to provide rich, honest, and non-templated feedback.
+
+================================================================================
+SLIDE 5: PERFORMANCE, RESULTS & VERIFICATION
+================================================================================
+
+PERFORMANCE MATRIX:
+- Dataset Size: 100,000 candidates (~487 MB uncompressed) | Status: In Scope
+- Ranking Runtime: ~7.5 seconds (single-threaded CPU) | Status: PASS (Limit: 5 minutes)
+- Memory Usage: ~170 MB RAM | Status: PASS (Limit: 16 GB)
+- GPU / Network dependency: None (100% offline, local heuristics) | Status: PASS (Limit: CPU only, offline)
+- Top Ranked Candidate: CAND_0002025 (Apple, Aganitha) — Senior AI Engineer | Status: Evaluated (Pune/Noida relocation fit)
+
+REPRODUCTION COMMAND:
+python rank.py --candidates ./candidates.jsonl --out ./submission.csv
