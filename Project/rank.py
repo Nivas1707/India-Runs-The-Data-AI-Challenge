@@ -107,8 +107,19 @@ def main():
             writer.writerow(["candidate_id", "rank", "score", "reasoning"])
             writer.writerows(rows)
         print("Successfully generated submission CSV.")
+        
+        # Write to XLSX automatically
+        if out_path.endswith(".csv"):
+            xlsx_path = out_path.replace(".csv", ".xlsx")
+            try:
+                import pandas as pd
+                df = pd.DataFrame(rows, columns=["candidate_id", "rank", "score", "reasoning"])
+                df.to_excel(xlsx_path, index=False)
+                print(f"Successfully generated submission Excel at {xlsx_path}.")
+            except Exception as ex:
+                print(f"Could not write Excel file: {ex}")
     except Exception as e:
-        print(f"Error writing output CSV: {e}")
+        print(f"Error writing output: {e}")
         sys.exit(1)
 
 if __name__ == "__main__":
